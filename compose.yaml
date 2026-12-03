@@ -7,14 +7,20 @@ services:
     container_name: postgres18
     restart: unless-stopped
 
-    ports:
-      - "${TAILSCALE_IP}:5432:5432"
+    # Sem porta publicada no host: só os containers da rede database alcançam o banco.
+    expose:
+      - "5432"
+
+    networks:
+      database:
+        aliases:
+          - postgres
 
     environment:
       POSTGRES_DB: "${DB_NAME}"
       POSTGRES_USER: "${DB_USER}"
       POSTGRES_PASSWORD: "${DB_PASSWORD}"
-      POSTGRES_HOST_AUTH_METHOD: "md5"
+      POSTGRES_HOST_AUTH_METHOD: "scram-sha-256"
 
     volumes:
       - /home/docker-data/postgres18:/var/lib/postgresql
@@ -38,7 +44,7 @@ services:
       -c checkpoint_completion_target=0.9
       -c min_wal_size=1GB
       -c max_wal_size=4GB
-      -c max_connections=50
+      -c max_connections=100
       -c log_min_duration_statement=1000
       -c log_timezone=America/Sao_Paulo
       -c timezone=America/Sao_Paulo
@@ -58,3 +64,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+
+networks:
+  database:
+    external: true
