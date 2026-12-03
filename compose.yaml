@@ -14,7 +14,7 @@ services:
     networks:
       database:
         aliases:
-          - postgres
+          - postgresql-18
 
     environment:
       POSTGRES_DB: "${DB_NAME}"

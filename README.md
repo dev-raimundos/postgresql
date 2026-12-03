@@ -14,8 +14,8 @@ Uma única instância atende todas as aplicações: cada uma tem um banco e um u
 por ambiente, por exemplo `antares_dev` e `antares`.
 
 O banco **não publica porta no host**. Ele só é acessível pela rede Docker `database`, com o
-alias `postgres`. Uma aplicação que precisa do banco entra nessa rede e conecta em
-`postgres:5432`.
+alias `postgresql-18`. Uma aplicação que precisa do banco entra nessa rede e conecta em
+`postgresql-18:5432`.
 
 A partir do PostgreSQL 18, a imagem oficial espera um único mount em `/var/lib/postgresql`
 (não mais direto em `/var/lib/postgresql/data`). Os dados ficam numa subpasta com o nome da
@@ -29,7 +29,7 @@ inicializar.
 
 ```
   aplicação ──┐
-  aplicação ──┼── rede Docker "database" ──► postgres:5432
+  aplicação ──┼── rede Docker "database" ──► postgresql-18:5432
   aplicação ──┘                                  │
                               ┌──────────────────────────────┐
                               │        PostgreSQL 18         │
@@ -98,7 +98,7 @@ O acesso tem três camadas:
    host nem por fora dele, apenas pelos containers da rede `database`.
 2. **Rede `database`.** Uma rede Docker externa, criada uma vez com `--internal` (sem saída
    para a internet). Só entra nela quem precisa do banco. Dentro dela, o banco atende pelo
-   alias `postgres`.
+   alias `postgresql-18`.
 3. **`pg_hba.conf`.** Montado via `-c hba_file=/etc/postgresql/pg_hba.conf` (montar direto
    em `$PGDATA` seria sobrescrito pelo `initdb`). Aceita conexões TCP só de `samenet`, as
    sub-redes a que o container está conectado, com `scram-sha-256`.
@@ -248,7 +248,7 @@ networks:
     external: true
 ```
 
-E usa `jdbc:postgresql://postgres/<banco>` (a porta 5432 é o padrão).
+E usa `jdbc:postgresql://postgresql-18/<banco>` (a porta 5432 é o padrão).
 
 **7. Migração de `md5` para `scram-sha-256`** (volume criado antes desta revisão)
 
