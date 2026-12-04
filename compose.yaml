@@ -8,8 +8,8 @@ services:
     restart: unless-stopped
 
     # Sem porta publicada no host: só os containers da rede database alcançam o banco.
-    expose:
-      - "5432"
+    ports:
+      - "${TAILSCALE_IP}:5432:5432"
 
     networks:
       database:
