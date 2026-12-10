@@ -6,8 +6,7 @@ services:
     image: postgres18-ext:18-alpine
     container_name: postgres18
     restart: unless-stopped
-
-    # Sem porta publicada no host: só os containers da rede database alcançam o banco.
+    
     ports:
       - "${TAILSCALE_IP}:5432:5432"
 
@@ -46,6 +45,9 @@ services:
       -c max_wal_size=4GB
       -c max_connections=100
       -c log_min_duration_statement=1000
+      -c log_connections=authentication,authorization
+      -c log_disconnections=on
+      -c 'log_line_prefix=%m [%p] %u@%d %r %a '
       -c log_timezone=America/Sao_Paulo
       -c timezone=America/Sao_Paulo
       -c listen_addresses=*
@@ -59,7 +61,7 @@ services:
           memory: 2G
 
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${DB_USER} -d ${DB_NAME}"]
       start_period: 10s
       interval: 10s
       timeout: 5s
